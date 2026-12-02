@@ -5,7 +5,7 @@
 #   1. No `path:` dependencies. Workspace packages resolve each other
 #      through `resolution: workspace`, never through paths.
 #   2. dartlane_core depends on no other workspace package.
-#   3. dartlane, dartlane_flutter and dartlane_firebase may depend on
+#   3. dartlane, dartlane_flutter, dartlane_firebase and dartlane_google_play may depend on
 #      dartlane_core only. They must not depend on each other.
 #
 # Why: these rules keep the dependency graph a tree rooted at dartlane_core,
@@ -27,7 +27,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 core="dartlane_core"
-workspace_packages="dartlane_core dartlane_flutter dartlane_firebase dartlane"
+workspace_packages="dartlane_core dartlane_flutter dartlane_firebase dartlane_google_play dartlane"
 status=0
 
 for pkg in $workspace_packages; do

@@ -9,6 +9,7 @@ workspace:
   - packages/dartlane_core
   - packages/dartlane_flutter
   - packages/dartlane_firebase
+  - packages/dartlane_google_play
   - packages/dartlane
 dev_dependencies:
   melos: ^8.9.0
