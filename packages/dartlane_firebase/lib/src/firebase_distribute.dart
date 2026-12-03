@@ -1,13 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_firebase/src/firebase_api.dart';
 import 'package:dartlane_firebase/src/firebase_credentials.dart';
+import 'package:dartlane_firebase/src/firebase_inputs.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
-const _host = 'https://firebaseappdistribution.googleapis.com';
+const String _host = firebaseHost;
 
 /// What Firebase did with an upload.
 enum ReleaseOutcome {
@@ -189,8 +190,7 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     File file,
     _Inputs inputs,
   ) async {
-    ctx.logger.info('  uploading ${p.basename(binary)}');
-    final operation = await _upload(web, appName, file);
+    final operation = await _upload(ctx, web, appName, file);
     final done = await _waitFor(web, operation);
 
     final response = done['response'] as Map<String, dynamic>? ?? const {};
@@ -205,7 +205,7 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
 
     final notes = inputs.notes;
     if (notes != null && notes.isNotEmpty) {
-      await _json(
+      await sendFirebaseJson(
         web,
         'PATCH',
         '$_host/v1/$name?updateMask=release_notes.text',
@@ -218,7 +218,7 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
 
     final distribute = inputs.testers.isNotEmpty || inputs.groups.isNotEmpty;
     if (distribute) {
-      await _json(web, 'POST', '$_host/v1/$name:distribute', {
+      await sendFirebaseJson(web, 'POST', '$_host/v1/$name:distribute', {
         if (inputs.testers.isNotEmpty) 'testerEmails': inputs.testers,
         if (inputs.groups.isNotEmpty) 'groupAliases': inputs.groups,
       }, 'distribute the release');
@@ -244,20 +244,7 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     );
   }
 
-  /// `projects/<project number>/apps/<app id>`, from the app ID, which holds
-  /// the project number as its second part.
-  String _appName() {
-    final parts = app.split(':');
-    if (parts.length != 4 || int.tryParse(parts[1]) == null) {
-      throw UserError(
-        'Invalid Firebase app ID "$app".',
-        hint:
-            'It looks like 1:1234567890:android:abc123 and is in the '
-            'Firebase console under Project settings.',
-      );
-    }
-    return 'projects/${parts[1]}/apps/$app';
-  }
+  String _appName() => firebaseAppName(app);
 
   /// The notes, testers and groups, with the files read and merged in.
   ///
@@ -272,48 +259,23 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     final notesFile = releaseNotesFile;
     final notes = notesFile == null
         ? releaseNotes
-        : _readFile(notesFile, 'release notes').trim();
+        : readInputFile(notesFile, 'release notes').trim();
 
     final testerFile = testersFile;
     final fileTesters = testerFile == null
         ? const <String>[]
-        : _readList(testerFile, 'testers');
-    for (final email in fileTesters) {
-      if (!email.contains('@')) {
-        throw UserError(
-          '$testerFile has "$email", which is not an email address.',
-          hint: 'List one tester email per line.',
-        );
-      }
-    }
+        : readInputList(testerFile, 'testers');
+    if (testerFile != null) requireEmails(fileTesters, testerFile);
     final groupFile = groupsFile;
     return _Inputs(
       notes: notes,
       testers: {...testers, ...fileTesters}.toList(),
       groups: {
         ...groups,
-        if (groupFile != null) ..._readList(groupFile, 'groups'),
+        if (groupFile != null) ...readInputList(groupFile, 'groups'),
       }.toList(),
     );
   }
-
-  String _readFile(String path, String what) {
-    final file = File(path);
-    if (!file.existsSync()) {
-      throw UserError(
-        'The $what file $path does not exist.',
-        hint: 'Check the path, or write the file in an earlier step.',
-      );
-    }
-    return file.readAsStringSync();
-  }
-
-  List<String> _readList(String path, String what) => [
-    for (final line in _readFile(path, what).split(RegExp(r'\r?\n')))
-      if (!line.trim().startsWith('#'))
-        for (final item in line.split(','))
-          if (item.trim().isNotEmpty) item.trim(),
-  ];
 
   File _checkFile() {
     final file = File(binary);
@@ -326,7 +288,49 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     return file;
   }
 
-  Future<String> _upload(http.Client web, String appName, File file) async {
+  Future<String> _upload(
+    LaneContext ctx,
+    http.Client web,
+    String appName,
+    File file,
+  ) async {
+    final total = file.lengthSync();
+    final name = p.basename(binary);
+    final progress = ctx.logger.progress('  uploading $name');
+    // Every percent on a terminal, every quarter in CI logs.
+    final step = ctx.logger.interactive ? 1 : 25;
+    var sent = 0;
+    var shown = -step;
+    final counted = file.openRead().map((chunk) {
+      sent += chunk.length;
+      final percent = total == 0 ? 100 : sent * 100 ~/ total;
+      if (percent - shown >= step || percent == 100 && shown != 100) {
+        shown = percent;
+        progress.update(
+          '  uploading $name ($percent%, ${_mb(sent)} of ${_mb(total)})',
+        );
+      }
+      return chunk;
+    });
+    try {
+      final operation = await _send(web, appName, file, counted);
+      progress.complete('  uploaded $name');
+      return operation;
+    } on Object {
+      progress.fail('  upload of $name failed');
+      rethrow;
+    }
+  }
+
+  static String _mb(int bytes) =>
+      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+
+  Future<String> _send(
+    http.Client web,
+    String appName,
+    File file,
+    Stream<List<int>> bytes,
+  ) async {
     final request =
         http.StreamedRequest(
             'POST',
@@ -339,7 +343,7 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
           })
           ..contentLength = file.lengthSync();
     // Stream from disk so a large binary is never held in memory.
-    unawaited(file.openRead().pipe(request.sink).catchError((Object _) {}));
+    unawaited(bytes.pipe(request.sink).catchError((Object _) {}));
 
     final http.Response response;
     try {
@@ -390,38 +394,8 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     }
   }
 
-  Future<void> _json(
-    http.Client web,
-    String method,
-    String url,
-    Map<String, Object?> payload,
-    String what,
-  ) async {
-    final request = http.Request(method, Uri.parse(url))
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode(payload);
-    final response = await http.Response.fromStream(await web.send(request));
-    _decode(response, what);
-  }
-
-  Map<String, dynamic> _decode(http.Response response, String what) {
-    var body = <String, dynamic>{};
-    try {
-      final decoded = jsonDecode(response.body);
-      if (decoded is Map<String, dynamic>) body = decoded;
-    } on FormatException {
-      // Not JSON; the status code below still decides.
-    }
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      final error = body['error'];
-      final message = error is Map<String, dynamic> ? error['message'] : null;
-      throw ActionFailed(
-        'Firebase refused to $what (HTTP ${response.statusCode})'
-        '${message == null ? '' : ': $message'}.',
-      );
-    }
-    return body;
-  }
+  Map<String, dynamic> _decode(http.Response response, String what) =>
+      decodeFirebaseResponse(response, what);
 
   String get _contentType => switch (p.extension(binary).toLowerCase()) {
     '.apk' => 'application/vnd.android.package-archive',
