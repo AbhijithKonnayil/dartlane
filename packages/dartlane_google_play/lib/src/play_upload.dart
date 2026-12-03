@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_google_play/src/play_api.dart';
 import 'package:dartlane_google_play/src/play_credentials.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
-
-const _host = 'https://androidpublisher.googleapis.com';
 
 /// The longest release note Google Play accepts, per language.
 const _maxNotesLength = 500;
@@ -15,6 +13,16 @@ const _maxNotesLength = 500;
 final _packageName = RegExp(
   r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
 );
+
+/// Throws a [UserError] unless [name] looks like an application ID.
+void validatePlayPackageName(String name) {
+  if (!_packageName.hasMatch(name)) {
+    throw UserError(
+      'Invalid package name "$name".',
+      hint: 'It looks like com.example.app and is the application ID.',
+    );
+  }
+}
 
 /// A Google Play release track.
 class PlayTrack {
@@ -200,27 +208,19 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
     }
   }
 
-  String get _app => '$_host/androidpublisher/v3/applications/$packageName';
-
-  String get _uploadApp =>
-      '$_host/upload/androidpublisher/v3/applications/$packageName';
-
   Future<PlayUploadResult> _release(
     LaneContext ctx,
     http.Client web,
     File file,
     File? mapping,
   ) async {
-    final edit = await _json(web, 'POST', '$_app/edits', {}, 'open an edit');
-    final editId = edit['id'] as String?;
-    if (editId == null) {
-      throw const ActionFailed('Google Play did not return an edit id.');
-    }
+    final api = PlayApi(web, packageName);
+    final editId = await api.openEdit();
     try {
       ctx.logger.info('  uploading ${p.basename(binary)}');
       final bundle = await _upload(
-        web,
-        '$_uploadApp/edits/$editId/bundles?uploadType=media',
+        api,
+        '${api.uploadApp}/edits/$editId/bundles?uploadType=media',
         file,
         'upload $binary',
       );
@@ -229,18 +229,17 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
       if (mapping != null) {
         ctx.logger.info('  uploading ${p.basename(mapping.path)}');
         await _upload(
-          web,
-          '$_uploadApp/edits/$editId/apks/$versionCode/deobfuscationFiles/'
+          api,
+          '${api.uploadApp}/edits/$editId/apks/$versionCode/deobfuscationFiles/'
               'proguard?uploadType=media',
           mapping,
           'upload the mapping file',
         );
       }
 
-      await _json(
-        web,
+      await api.json(
         'PUT',
-        '$_app/edits/$editId/tracks/${Uri.encodeComponent(track.name)}',
+        '${api.app}/edits/$editId/tracks/${Uri.encodeComponent(track.name)}',
         {
           'track': track.name,
           'releases': [
@@ -260,14 +259,13 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
         'set the release on the ${track.name} track',
       );
 
-      await _json(
-        web,
+      await api.json(
         'POST',
-        '$_app/edits/$editId:validate',
+        '${api.app}/edits/$editId:validate',
         null,
         'validate',
       );
-      await _commit(web, editId);
+      await _commit(api, editId);
 
       return PlayUploadResult(
         versionCode: versionCode,
@@ -277,26 +275,18 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
         sha256: bundle['sha256'] as String?,
       );
     } on Object {
-      await _discard(web, editId);
+      await api.discard(editId);
       rethrow;
     }
   }
 
   /// Commits the edit, trying once more on a conflict with another edit.
-  Future<void> _commit(http.Client web, String editId) async {
-    final url = '$_app/edits/$editId:commit';
+  Future<void> _commit(PlayApi api, String editId) async {
+    final url = '${api.app}/edits/$editId:commit';
     try {
-      await _json(web, 'POST', url, null, 'commit the release');
-    } on _PlayConflict {
-      await _json(web, 'POST', url, null, 'commit the release');
-    }
-  }
-
-  Future<void> _discard(http.Client web, String editId) async {
-    try {
-      await web.delete(Uri.parse('$_app/edits/$editId'));
-    } on Object {
-      // Best effort; the original error is the one worth reporting.
+      await api.json('POST', url, null, 'commit the release');
+    } on PlayConflict {
+      await api.json('POST', url, null, 'commit the release');
     }
   }
 
@@ -311,12 +301,7 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
   }
 
   void _validate() {
-    if (!_packageName.hasMatch(packageName)) {
-      throw UserError(
-        'Invalid package name "$packageName".',
-        hint: 'It looks like com.example.app and is the application ID.',
-      );
-    }
+    validatePlayPackageName(packageName);
     if (p.extension(binary).toLowerCase() != '.aab') {
       throw UserError(
         'Cannot upload $binary: Google Play needs an .aab app bundle.',
@@ -359,7 +344,7 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
   }
 
   Future<Map<String, dynamic>> _upload(
-    http.Client web,
+    PlayApi api,
     String url,
     File file,
     String what,
@@ -373,7 +358,7 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
     final http.Response response;
     try {
       response = await http.Response.fromStream(
-        await web.send(request).timeout(uploadTimeout),
+        await api.web.send(request).timeout(uploadTimeout),
       ).timeout(uploadTimeout);
     } on TimeoutException {
       throw ActionFailed(
@@ -381,73 +366,6 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
         '${uploadTimeout.inSeconds}s.',
       );
     }
-    return _decode(response, what);
+    return api.decode(response, what);
   }
-
-  Future<Map<String, dynamic>> _json(
-    http.Client web,
-    String method,
-    String url,
-    Map<String, Object?>? payload,
-    String what,
-  ) async {
-    final request = http.Request(method, Uri.parse(url))
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode(payload ?? const {});
-    final response = await http.Response.fromStream(await web.send(request));
-    return _decode(response, what);
-  }
-
-  Map<String, dynamic> _decode(http.Response response, String what) {
-    var body = <String, dynamic>{};
-    try {
-      final decoded = jsonDecode(response.body);
-      if (decoded is Map<String, dynamic>) body = decoded;
-    } on FormatException {
-      // Not JSON; the status code below still decides.
-    }
-    final status = response.statusCode;
-    if (status >= 200 && status < 300) return body;
-
-    final error = body['error'];
-    final message = error is Map<String, dynamic>
-        ? error['message'] as String?
-        : null;
-    if (status == 409) throw _PlayConflict(what, message);
-    throw ActionFailed(
-      'Google Play refused to $what (HTTP $status)'
-      '${message == null ? '' : ': $message'}.'
-      '${_hint(status, message)}',
-    );
-  }
-
-  String _hint(int status, String? message) {
-    final text = message?.toLowerCase() ?? '';
-    if (text.contains('draft')) {
-      return ' Hint: an app that is still a draft only accepts '
-          'status draft; finish setting up the app in Play Console.';
-    }
-    if (status == 403) {
-      return ' Hint: invite the service account under Play Console > Users '
-          'and permissions with release access to this app.';
-    }
-    if (status == 404) {
-      return ' Hint: check the package name, and that the app exists in Play '
-          'Console with at least one manual upload.';
-    }
-    if (text.contains('version code') && text.contains('used')) {
-      return ' Hint: the versionCode must be higher than every earlier '
-          'upload.';
-    }
-    return '';
-  }
-}
-
-/// HTTP 409: the edit conflicts with another one; committing again may work.
-class _PlayConflict extends ActionFailed {
-  _PlayConflict(String what, String? message)
-    : super(
-        'Google Play refused to $what (HTTP 409)'
-        '${message == null ? '' : ': $message'}.',
-      );
 }

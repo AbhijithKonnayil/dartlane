@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_google_play/src/play_track_versions.dart';
 import 'package:dartlane_google_play/src/play_upload.dart';
 
 /// Ready-made lanes for Google Play, to spread into the `lanes` map.
@@ -16,12 +17,44 @@ import 'package:dartlane_google_play/src/play_upload.dart';
 ///   --track=internal --release-notes="Fixes login"
 /// ```
 ///
-/// `--package` and `--file` are required. Optional: `--track` (default
+/// `play_version` runs [PlayTrackVersions] and prints the latest version code
+/// on one track:
+///
+/// ```text
+/// dartlane run play_version --package=com.example.app --track=production
+/// ```
+///
+/// `--package` is required. Optional: `--track` (default `production`) and
+/// `--service-account`.
+///
+/// For `play_upload`, `--package` and `--file` are required. Optional:
+/// `--track` (default
 /// `internal`), `--status` (`draft`, `inProgress`, `halted` or `completed`,
 /// default `completed`), `--user-fraction`, `--release-name`,
 /// `--release-notes`, `--language` (default `en-US`), `--release-notes-file`,
 /// `--mapping-file` and `--service-account`.
 Map<String, Lane> playLanes() => {
+  'play_version': Lane(
+    'Show the latest version code on a Google Play track (--package, --track)',
+    (ctx) async {
+      final args = ctx.args..expectOnly(_versionOptions);
+      final result = await ctx.run(
+        PlayTrackVersions(
+          packageName: args.requireString('package'),
+          track: PlayTrack.parse(args.string('track') ?? 'production'),
+          serviceAccountFile: args.string('service-account'),
+        ),
+      );
+      if (ctx.dryRun) return;
+      final code = result.latestVersionCode;
+      ctx.logger.success(
+        code == null
+            ? 'No release on ${result.track} yet'
+            : 'Latest version code on ${result.track}: $code '
+                  '(${result.latestRelease!.status})',
+      );
+    },
+  ),
   'play_upload': Lane(
     'Upload an app bundle to Google Play (--package, --file, --track, ...)',
     (ctx) async {
@@ -77,6 +110,8 @@ double _fraction(String value) =>
       '--user-fraction "$value" is not a number.',
       hint: 'Use a value between 0 and 1, such as 0.1.',
     ));
+
+const _versionOptions = ['package', 'track', 'service-account'];
 
 const _uploadOptions = [
   'package',

@@ -47,4 +47,30 @@ void main() {
       'Upload app.aab to Google Play com.example.app (beta)',
     );
   });
+
+  group('play_version', () {
+    final version = playLanes()['play_version']!;
+
+    test('needs --package and rejects a misspelled option', () {
+      expect(version.run(FakeLaneContext()), throwsA(isA<UserError>()));
+      expect(
+        version.run(
+          FakeLaneContext(args: ['--package=com.example.app', '--tracks=x']),
+        ),
+        throwsA(isA<UserError>()),
+      );
+    });
+
+    test('reads the production track by default in a dry run', () async {
+      final ctx = FakeLaneContext(
+        dryRun: true,
+        args: ['--package=com.example.app'],
+      );
+      await version.run(ctx);
+      expect(
+        ctx.dryRunSteps.single,
+        'Read production releases of com.example.app on Google Play',
+      );
+    });
+  });
 }
