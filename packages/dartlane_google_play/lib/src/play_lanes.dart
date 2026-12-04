@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:dartlane_core/dartlane_core.dart';
-import 'package:dartlane_google_play/src/play_track_versions.dart';
-import 'package:dartlane_google_play/src/play_upload.dart';
+import 'package:dartlane_google_play/src/actions/play_track_versions.dart';
+import 'package:dartlane_google_play/src/actions/play_upload.dart';
+import 'package:dartlane_google_play/src/models/play_release_status.dart';
+import 'package:dartlane_google_play/src/models/play_track.dart';
 
 /// Ready-made lanes for Google Play, to spread into the `lanes` map.
 ///

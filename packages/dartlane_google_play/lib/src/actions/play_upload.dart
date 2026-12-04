@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_google_play/src/models/play_release_status.dart';
+import 'package:dartlane_google_play/src/models/play_track.dart';
+import 'package:dartlane_google_play/src/models/play_upload_result.dart';
 import 'package:dartlane_google_play/src/play_api.dart';
 import 'package:dartlane_google_play/src/play_credentials.dart';
 import 'package:http/http.dart' as http;
@@ -9,97 +12,6 @@ import 'package:path/path.dart' as p;
 
 /// The longest release note Google Play accepts, per language.
 const _maxNotesLength = 500;
-
-final _packageName = RegExp(
-  r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
-);
-
-/// Throws a [UserError] unless [name] looks like an application ID.
-void validatePlayPackageName(String name) {
-  if (!_packageName.hasMatch(name)) {
-    throw UserError(
-      'Invalid package name "$name".',
-      hint: 'It looks like com.example.app and is the application ID.',
-    );
-  }
-}
-
-/// A Google Play release track.
-class PlayTrack {
-  const PlayTrack._(this.name);
-
-  /// A closed or custom track, by the name shown in Play Console.
-  const PlayTrack.custom(this.name);
-
-  /// Looks a track up by name; unknown names become custom tracks.
-  factory PlayTrack.parse(String name) => switch (name) {
-    'internal' => internal,
-    'alpha' => alpha,
-    'beta' => beta,
-    'production' => production,
-    _ => PlayTrack.custom(name),
-  };
-
-  /// Internal testing.
-  static const internal = PlayTrack._('internal');
-
-  /// Closed testing (the default closed track).
-  static const alpha = PlayTrack._('alpha');
-
-  /// Open testing.
-  static const beta = PlayTrack._('beta');
-
-  /// Production.
-  static const production = PlayTrack._('production');
-
-  /// The track name sent to the API.
-  final String name;
-
-  @override
-  String toString() => name;
-}
-
-/// The state a release is created in.
-enum PlayReleaseStatus {
-  /// Saved but not rolled out. The only status a draft app accepts.
-  draft,
-
-  /// Rolled out to a fraction of users; needs a user fraction.
-  inProgress,
-
-  /// A rollout that was stopped.
-  halted,
-
-  /// Rolled out to everyone on the track.
-  completed,
-}
-
-/// What [PlayUpload] produced.
-class PlayUploadResult {
-  /// Creates a result.
-  const PlayUploadResult({
-    required this.versionCode,
-    required this.track,
-    required this.status,
-    required this.editId,
-    this.sha256,
-  });
-
-  /// The version code Google Play assigned to the bundle.
-  final int versionCode;
-
-  /// The track the release is on.
-  final PlayTrack track;
-
-  /// The status of the release.
-  final PlayReleaseStatus status;
-
-  /// The edit that was committed.
-  final String editId;
-
-  /// The SHA-256 of the uploaded bundle, as reported by Google Play.
-  final String? sha256;
-}
 
 /// Uploads an Android App Bundle to a Google Play track and commits the
 /// release.

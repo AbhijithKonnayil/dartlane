@@ -136,3 +136,17 @@ class PlayConflict extends ActionFailed {
         '${message == null ? '' : ': $message'}.',
       );
 }
+
+final _packageName = RegExp(
+  r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
+);
+
+/// Throws a [UserError] unless [name] looks like an application ID.
+void validatePlayPackageName(String name) {
+  if (!_packageName.hasMatch(name)) {
+    throw UserError(
+      'Invalid package name "$name".',
+      hint: 'It looks like com.example.app and is the application ID.',
+    );
+  }
+}
