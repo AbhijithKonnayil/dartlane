@@ -1,62 +1,10 @@
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_google_play/src/models/play_release.dart';
+import 'package:dartlane_google_play/src/models/play_track.dart';
+import 'package:dartlane_google_play/src/models/play_track_versions_result.dart';
 import 'package:dartlane_google_play/src/play_api.dart';
 import 'package:dartlane_google_play/src/play_credentials.dart';
-import 'package:dartlane_google_play/src/play_upload.dart';
 import 'package:http/http.dart' as http;
-
-/// One release on a Google Play track.
-class PlayRelease {
-  /// Creates a release.
-  const PlayRelease({
-    required this.versionCodes,
-    required this.status,
-    this.name,
-    this.userFraction,
-  });
-
-  /// The version codes in the release.
-  final List<int> versionCodes;
-
-  /// The status as Google Play reports it: `draft`, `inProgress`, `halted` or
-  /// `completed`.
-  final String status;
-
-  /// The release name. It is not the version name: Google Play only returns
-  /// the name that was set when the release was created, which may be absent.
-  final String? name;
-
-  /// The fraction of users in a staged rollout, if there is one.
-  final double? userFraction;
-}
-
-/// What [PlayTrackVersions] read.
-class PlayTrackVersionsResult {
-  /// Creates a result.
-  const PlayTrackVersionsResult({required this.track, required this.releases});
-
-  /// The track that was read.
-  final PlayTrack track;
-
-  /// The releases on the track. Empty if the track has never had a release.
-  final List<PlayRelease> releases;
-
-  /// The highest version code on the track, or null if it has no release.
-  int? get latestVersionCode {
-    int? latest;
-    for (final code in releases.expand((r) => r.versionCodes)) {
-      if (latest == null || code > latest) latest = code;
-    }
-    return latest;
-  }
-
-  /// The release that holds [latestVersionCode], or null if the track has no
-  /// release.
-  PlayRelease? get latestRelease {
-    final latest = latestVersionCode;
-    if (latest == null) return null;
-    return releases.firstWhere((r) => r.versionCodes.contains(latest));
-  }
-}
 
 /// Reads the releases on one Google Play track.
 ///

@@ -62,7 +62,7 @@ Track body for step 3:
 | Testing without network | `FakeHttp` in `dartlane_core/testing` | None. Stubs match on `METHOD url`, which suits the four calls. |
 | AAB path | `BuildResult.path` from `FlutterBuild.appBundle` | None. |
 | `doctor` check | `FirebaseCredentialsCheck` | A Play variant is the same file check. |
-| Version numbers | `pubspec_version.dart` | Play rejects a reused `versionCode`; see Pitfalls. |
+| Version numbers | `ReadPubspecVersion` and `BumpPubspecVersion` (`dartlane_flutter`) | Play rejects a reused `versionCode`; see Pitfalls. |
 
 ### Proposed shape
 
@@ -119,8 +119,9 @@ await ctx.run(
   worth the effort.
 - **`versionCode` must be higher than anything already uploaded**, on any
   track. A CI build number or the date is the usual source. Dartlane has the
-  `pubspec_version` action; a Play-aware "next version code" helper is a
-  follow-up, not a requirement.
+  `BumpPubspecVersion` action, and `PlayTrackVersions` reads the latest version
+  code on a track, so a lane can use that plus one. It reads one track at a
+  time; Play checks every track, so compare the tracks you use.
 - **Play App Signing.** Upload keys are fine, but the Android build must be
   signed with the registered upload key. Dartlane does not manage keystores.
 - **Edits expire** if left open, and concurrent edits on one app can conflict

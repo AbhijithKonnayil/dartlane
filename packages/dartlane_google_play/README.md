@@ -1,8 +1,8 @@
 # dartlane_google_play
 
-Google Play upload action and ready-made lane for Dartlane.
+Google Play actions and ready-made lanes for Dartlane.
 
-Part of [Dartlane](https://github.com/AbhijithKonnayil/dartlane): lanes and actions for Flutter release automation, written in Dart. This package uploads an Android App Bundle to a Google Play track through the Play Developer API.
+Part of [Dartlane](https://github.com/AbhijithKonnayil/dartlane): lanes and actions for Flutter release automation, written in Dart. This package uploads an Android App Bundle to a Google Play track through the Play Developer API, and reads the releases on a track.
 
 ```dart
 final build = await ctx.run(FlutterBuild.appBundle(flavor: 'prod'));
@@ -16,6 +16,8 @@ await ctx.run(
 );
 ```
 
+Actions: `PlayUpload` and `PlayTrackVersions`. Ready-made lanes: `playLanes()` (`play_upload` and `play_version`). Doctor check: `playChecks()`.
+
 Or run the ready-made lane:
 
 ```sh
@@ -28,7 +30,7 @@ dartlane run play_upload --package=com.example.app --file=app.aab --track=intern
 - Create a service account key in Google Cloud, then invite its email under Play Console > Users and permissions with release access to the app. IAM roles alone are not enough.
 - Every upload needs a `versionCode` higher than any earlier upload.
 
-See the [design note](https://github.com/AbhijithKonnayil/dartlane/blob/dev/docs/google-play-lane.md).
+See [Google Play](https://dartlane.aioncw.com/docs/google-play/) for usage, and the [design note](https://github.com/AbhijithKonnayil/dartlane/blob/dev/docs/google-play-lane.md).
 
 ## License
 
