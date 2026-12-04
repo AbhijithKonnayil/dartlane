@@ -72,13 +72,13 @@ List<String> collectEmails(
   return all;
 }
 
-/// [emails] in chunks the API accepts, [size] at most each.
-Iterable<List<String>> firebaseEmailBatches(
-  List<String> emails, [
+/// [items] in chunks of [size] at most, for the API's per-call limits.
+Iterable<List<T>> firebaseBatches<T>(
+  List<T> items, [
   int size = _batchSize,
 ]) sync* {
-  for (var i = 0; i < emails.length; i += size) {
+  for (var i = 0; i < items.length; i += size) {
     final end = i + size;
-    yield emails.sublist(i, end > emails.length ? emails.length : end);
+    yield items.sublist(i, end > items.length ? items.length : end);
   }
 }

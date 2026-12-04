@@ -73,7 +73,7 @@ class FirebaseAddTesters extends LaneAction<List<String>> {
     final all = _emails();
     return withFirebaseClient(ctx, client, serviceAccountFile, (web) async {
       final added = <String>[];
-      for (final batch in firebaseEmailBatches(all)) {
+      for (final batch in firebaseBatches(all)) {
         final body = await sendFirebaseJson(
           web,
           'POST',
@@ -168,7 +168,7 @@ class FirebaseRemoveTesters extends LaneAction<List<String>> {
     final all = _emails();
     return withFirebaseClient(ctx, client, serviceAccountFile, (web) async {
       final removed = <String>[];
-      for (final batch in firebaseEmailBatches(all)) {
+      for (final batch in firebaseBatches(all)) {
         final body = await sendFirebaseJson(
           web,
           'POST',
