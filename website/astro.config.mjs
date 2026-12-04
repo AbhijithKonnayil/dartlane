@@ -20,6 +20,10 @@ export default defineConfig({
           label: 'Guides',
           items: ['docs/writing-lanes-and-actions', 'docs/ci', 'docs/releasing'],
         },
+        {
+          label: 'Packages',
+          items: ['docs/flutter'],
+        },
       ],
     }),
   ],

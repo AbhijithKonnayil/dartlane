@@ -1,32 +1,8 @@
 import 'package:dartlane_core/dartlane_core.dart';
-import 'package:dartlane_flutter/src/actions/build_result.dart';
+import 'package:dartlane_flutter/src/models/build_mode.dart';
+import 'package:dartlane_flutter/src/models/build_result.dart';
+import 'package:dartlane_flutter/src/models/executable_type.dart';
 import 'package:path/path.dart' as p;
-
-/// What kind of file `flutter build` produces.
-enum ExecutableType {
-  /// An Android APK: `flutter build apk`.
-  apk(extension: 'apk'),
-
-  /// An Android app bundle: `flutter build appbundle`.
-  appbundle(extension: 'aab');
-
-  const ExecutableType({required this.extension});
-
-  /// The extension of the built file.
-  final String extension;
-}
-
-/// The Flutter build mode.
-enum BuildMode {
-  /// `--debug`.
-  debug,
-
-  /// `--profile`.
-  profile,
-
-  /// `--release`.
-  release,
-}
 
 /// Builds an APK or an app bundle with `flutter build`.
 ///

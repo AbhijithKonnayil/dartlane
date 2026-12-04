@@ -1,6 +1,7 @@
-import 'package:dartlane_flutter/src/actions/flutter_build.dart';
+import 'package:dartlane_flutter/src/models/build_mode.dart';
+import 'package:dartlane_flutter/src/models/executable_type.dart';
 
-/// What a [FlutterBuild] produced.
+/// What a `FlutterBuild` produced.
 class BuildResult {
   /// Creates a result.
   const BuildResult({
