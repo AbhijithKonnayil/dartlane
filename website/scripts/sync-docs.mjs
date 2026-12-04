@@ -14,6 +14,7 @@ const pages = [
   ['writing-lanes-and-actions', 'Writing lanes and actions'],
   ['flutter', 'Flutter actions and lanes'],
   ['firebase', 'Firebase App Distribution'],
+  ['google-play', 'Google Play'],
   ['ci', 'Running lanes on CI'],
   ['releasing', 'Releasing'],
 ];
