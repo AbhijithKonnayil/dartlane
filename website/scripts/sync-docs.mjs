@@ -12,6 +12,7 @@ const repo = 'https://github.com/AbhijithKonnayil/dartlane/blob/dev';
 const pages = [
   ['quick-start', 'Quick start'],
   ['writing-lanes-and-actions', 'Writing lanes and actions'],
+  ['flutter', 'Flutter actions and lanes'],
   ['ci', 'Running lanes on CI'],
   ['releasing', 'Releasing'],
 ];

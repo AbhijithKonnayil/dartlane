@@ -201,6 +201,7 @@ usually safe, but `dryRunResult` is what the next step receives.
     lib/
       dartlane_<name>.dart   # only `export` lines
       src/
+        models/              # value types shared by several files
         actions/             # LaneAction subclasses and their result types
         checks/              # DoctorChecks and one function that lists them
         <name>_lanes.dart    # optional ready-made lanes
