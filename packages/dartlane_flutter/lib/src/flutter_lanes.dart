@@ -1,6 +1,8 @@
 import 'package:dartlane_core/dartlane_core.dart';
 import 'package:dartlane_flutter/src/actions/flutter_build.dart';
 import 'package:dartlane_flutter/src/actions/flutter_gates.dart';
+import 'package:dartlane_flutter/src/models/build_mode.dart';
+import 'package:dartlane_flutter/src/models/executable_type.dart';
 
 /// Ready-made lanes for the Flutter actions, to spread into the `lanes` map.
 ///
