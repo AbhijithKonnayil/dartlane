@@ -201,15 +201,16 @@ usually safe, but `dryRunResult` is what the next step receives.
     lib/
       dartlane_<name>.dart   # only `export` lines
       src/
-        models/              # value types shared by several files
-        actions/             # LaneAction subclasses and their result types
+        models/              # value and result types, such as BuildResult
+        actions/             # LaneAction subclasses only
         checks/              # DoctorChecks and one function that lists them
         <name>_lanes.dart    # optional ready-made lanes
-    test/                    # mirrors src/, uses dartlane_core/testing.dart
+    test/                    # named after what they test, use dartlane_core/testing.dart
   ```
 
-  A small plugin can keep its files directly in `src/` (as `dartlane_firebase`
-  does) and add the folders as it grows. Name actions as a verb or tool plus
+  A very small plugin can keep its files directly in `src/` and add the folders
+  as it grows. Put value and result types in `models/` and only `LaneAction`
+  subclasses in `actions/`. Name actions as a verb or tool plus
   object, without an `Action` suffix (`FlutterBuild`, `ReadPubspecVersion`), and
   prefix them with the tool so they group in autocomplete. Name result types as
   nouns (`BuildResult`).
