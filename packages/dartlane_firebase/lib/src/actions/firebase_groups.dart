@@ -2,6 +2,8 @@ import 'package:dartlane_core/dartlane_core.dart';
 import 'package:dartlane_firebase/src/firebase_api.dart';
 import 'package:dartlane_firebase/src/firebase_credentials.dart';
 import 'package:dartlane_firebase/src/firebase_inputs.dart';
+import 'package:dartlane_firebase/src/models/firebase_create_tester_group_result.dart';
+import 'package:dartlane_firebase/src/models/firebase_delete_tester_group_result.dart';
 import 'package:http/http.dart' as http;
 
 /// The most emails the API accepts in one `batchJoin` call.
@@ -22,29 +24,6 @@ String _checkAlias(String alias) {
     );
   }
   return alias;
-}
-
-/// What [FirebaseCreateTesterGroup] did.
-class FirebaseCreateTesterGroupResult {
-  /// Creates a result.
-  const FirebaseCreateTesterGroupResult({
-    required this.alias,
-    required this.name,
-    required this.created,
-    this.testersAdded = const [],
-  });
-
-  /// The group alias, as used in `FirebaseDistribute(groups: [...])`.
-  final String alias;
-
-  /// The full resource name, `projects/<number>/groups/<alias>`.
-  final String name;
-
-  /// Whether the group was created now. False if it already existed.
-  final bool created;
-
-  /// The emails that were added to the group.
-  final List<String> testersAdded;
 }
 
 /// Creates a tester group in a Firebase project, optionally with testers.
@@ -187,21 +166,6 @@ class FirebaseCreateTesterGroup
       readFileIfPresent: readFileIfPresent,
     );
   }
-}
-
-/// What [FirebaseDeleteTesterGroup] did.
-class FirebaseDeleteTesterGroupResult {
-  /// Creates a result.
-  const FirebaseDeleteTesterGroupResult({
-    required this.alias,
-    required this.deleted,
-  });
-
-  /// The group alias.
-  final String alias;
-
-  /// Whether the group was deleted now. False if there was no such group.
-  final bool deleted;
 }
 
 /// Deletes a tester group from a Firebase project.
