@@ -22,7 +22,7 @@ export default defineConfig({
         },
         {
           label: 'Packages',
-          items: ['docs/flutter'],
+          items: ['docs/flutter', 'docs/firebase'],
         },
       ],
     }),

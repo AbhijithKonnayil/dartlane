@@ -1,5 +1,5 @@
 import 'package:dartlane_core/dartlane_core.dart';
-import 'package:dartlane_firebase/src/firebase_distribute.dart';
+import 'package:dartlane_firebase/src/actions/firebase_distribute.dart';
 
 /// Ready-made lanes for Firebase App Distribution, to spread into the `lanes`
 /// map.

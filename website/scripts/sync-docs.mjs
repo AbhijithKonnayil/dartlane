@@ -13,6 +13,7 @@ const pages = [
   ['quick-start', 'Quick start'],
   ['writing-lanes-and-actions', 'Writing lanes and actions'],
   ['flutter', 'Flutter actions and lanes'],
+  ['firebase', 'Firebase App Distribution'],
   ['ci', 'Running lanes on CI'],
   ['releasing', 'Releasing'],
 ];

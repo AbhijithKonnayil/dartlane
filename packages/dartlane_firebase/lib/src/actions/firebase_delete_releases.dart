@@ -2,7 +2,8 @@ import 'package:dartlane_core/dartlane_core.dart';
 import 'package:dartlane_firebase/src/firebase_api.dart';
 import 'package:dartlane_firebase/src/firebase_credentials.dart';
 import 'package:dartlane_firebase/src/firebase_inputs.dart';
-import 'package:dartlane_firebase/src/firebase_latest_release.dart';
+import 'package:dartlane_firebase/src/models/firebase_delete_releases_result.dart';
+import 'package:dartlane_firebase/src/models/firebase_release.dart';
 import 'package:http/http.dart' as http;
 
 /// The most releases the API lists in one page.
@@ -10,17 +11,6 @@ const _pageSize = 100;
 
 /// The most releases the API deletes in one `batchDelete` call.
 const _deleteBatchSize = 100;
-
-/// What [FirebaseDeleteReleases] deleted.
-class FirebaseDeleteReleasesResult {
-  /// Creates a result.
-  const FirebaseDeleteReleasesResult({required this.deleted});
-
-  /// The full names of the releases that were deleted, or in a dry run, that
-  /// would be, as far as a dry run can tell. See
-  /// [FirebaseDeleteReleases.dryRunResult].
-  final List<String> deleted;
-}
 
 /// Deletes releases of a Firebase app, so a project that distributes on every
 /// commit does not pile up old builds.
