@@ -153,7 +153,7 @@ class FirebaseCreateTesterGroup
         created = false;
         ctx.logger.info('  group $alias already exists');
       }
-      for (final batch in firebaseEmailBatches(testers, _joinBatchSize)) {
+      for (final batch in firebaseBatches(testers, _joinBatchSize)) {
         await sendFirebaseJson(
           web,
           'POST',

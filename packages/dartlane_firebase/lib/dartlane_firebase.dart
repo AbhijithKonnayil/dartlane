@@ -2,6 +2,7 @@
 library;
 
 export 'src/firebase_credentials.dart';
+export 'src/firebase_delete_releases.dart';
 export 'src/firebase_distribute.dart';
 export 'src/firebase_groups.dart';
 export 'src/firebase_lanes.dart';
