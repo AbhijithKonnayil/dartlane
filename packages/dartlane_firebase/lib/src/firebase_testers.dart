@@ -1,13 +1,8 @@
-import 'dart:io';
-
 import 'package:dartlane_core/dartlane_core.dart';
 import 'package:dartlane_firebase/src/firebase_api.dart';
 import 'package:dartlane_firebase/src/firebase_credentials.dart';
 import 'package:dartlane_firebase/src/firebase_inputs.dart';
 import 'package:http/http.dart' as http;
-
-/// The most emails the API accepts in one `batchAdd` or `batchRemove` call.
-const _batchSize = 1000;
 
 /// Adds testers to a Firebase project, so they can be given releases.
 ///
@@ -76,9 +71,9 @@ class FirebaseAddTesters extends LaneAction<List<String>> {
   Future<List<String>> run(LaneContext ctx) async {
     final name = firebaseProjectName(project);
     final all = _emails();
-    return _withClient(ctx, client, serviceAccountFile, (web) async {
+    return withFirebaseClient(ctx, client, serviceAccountFile, (web) async {
       final added = <String>[];
-      for (final batch in _batches(all)) {
+      for (final batch in firebaseEmailBatches(all)) {
         final body = await sendFirebaseJson(
           web,
           'POST',
@@ -103,7 +98,7 @@ class FirebaseAddTesters extends LaneAction<List<String>> {
   }
 
   List<String> _emails({bool readFileIfPresent = false}) =>
-      _collectEmails(emails, emailsFile, readFileIfPresent: readFileIfPresent);
+      collectEmails(emails, emailsFile, readFileIfPresent: readFileIfPresent);
 }
 
 /// Removes testers from a Firebase project.
@@ -171,9 +166,9 @@ class FirebaseRemoveTesters extends LaneAction<List<String>> {
   Future<List<String>> run(LaneContext ctx) async {
     final name = firebaseProjectName(project);
     final all = _emails();
-    return _withClient(ctx, client, serviceAccountFile, (web) async {
+    return withFirebaseClient(ctx, client, serviceAccountFile, (web) async {
       final removed = <String>[];
-      for (final batch in _batches(all)) {
+      for (final batch in firebaseEmailBatches(all)) {
         final body = await sendFirebaseJson(
           web,
           'POST',
@@ -192,62 +187,10 @@ class FirebaseRemoveTesters extends LaneAction<List<String>> {
   }
 
   List<String> _emails({bool readFileIfPresent = false}) =>
-      _collectEmails(emails, emailsFile, readFileIfPresent: readFileIfPresent);
+      collectEmails(emails, emailsFile, readFileIfPresent: readFileIfPresent);
 }
 
 String _count(int inline, String? file) {
   if (file == null) return '$inline tester(s)';
   return inline == 0 ? 'testers from $file' : '$inline tester(s) and $file';
-}
-
-/// The inline emails and the file's, trimmed, without duplicates, checked.
-List<String> _collectEmails(
-  List<String> inline,
-  String? file, {
-  required bool readFileIfPresent,
-}) {
-  final fromInline = [
-    for (final e in inline)
-      if (e.trim().isNotEmpty) e.trim(),
-  ];
-  requireEmails(fromInline, 'The tester list');
-  var fromFile = const <String>[];
-  // In a dry run an earlier step may not have written the file yet.
-  final pending = readFileIfPresent && file != null && !File(file).existsSync();
-  if (file != null && !pending) {
-    fromFile = readInputList(file, 'testers');
-    requireEmails(fromFile, file);
-  }
-  final all = {...fromInline, ...fromFile}.toList();
-  if (all.isEmpty && !pending) {
-    throw const UserError(
-      'No tester emails were given.',
-      hint: 'Pass emails, or a file with one email per line.',
-    );
-  }
-  return all;
-}
-
-Iterable<List<String>> _batches(List<String> emails) sync* {
-  for (var i = 0; i < emails.length; i += _batchSize) {
-    final end = i + _batchSize;
-    yield emails.sublist(i, end > emails.length ? emails.length : end);
-  }
-}
-
-Future<T> _withClient<T>(
-  LaneContext ctx,
-  http.Client? client,
-  String? serviceAccountFile,
-  Future<T> Function(http.Client web) body,
-) async {
-  final owned = client == null;
-  final web =
-      client ??
-      await connectToFirebase(ctx, serviceAccountFile: serviceAccountFile);
-  try {
-    return await body(web);
-  } finally {
-    if (owned) web.close();
-  }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dartlane_core/dartlane_core.dart';
+import 'package:dartlane_firebase/src/firebase_credentials.dart';
 import 'package:http/http.dart' as http;
 
 /// The App Distribution API host.
@@ -23,6 +24,15 @@ String firebaseAppName(String app) {
   return 'projects/${parts[1]}/apps/$app';
 }
 
+/// A Firebase request that failed with an HTTP error.
+class FirebaseRequestFailed extends ActionFailed {
+  /// Creates the error for a response with [statusCode].
+  FirebaseRequestFailed(super.message, this.statusCode);
+
+  /// The HTTP status code of the response.
+  final int statusCode;
+}
+
 /// The JSON body of [response], or an `ActionFailed` saying Firebase refused to
 /// [what] when the status is not a success.
 Map<String, dynamic> decodeFirebaseResponse(
@@ -39,9 +49,10 @@ Map<String, dynamic> decodeFirebaseResponse(
   if (response.statusCode < 200 || response.statusCode >= 300) {
     final error = body['error'];
     final message = error is Map<String, dynamic> ? error['message'] : null;
-    throw ActionFailed(
+    throw FirebaseRequestFailed(
       'Firebase refused to $what (HTTP ${response.statusCode})'
       '${message == null ? '' : ': $message'}.',
+      response.statusCode,
     );
   }
   return body;
@@ -72,9 +83,31 @@ Future<Map<String, dynamic>> sendFirebaseJson(
   Map<String, Object?> payload,
   String what,
 ) async {
-  final request = http.Request(method, Uri.parse(url))
-    ..headers['Content-Type'] = 'application/json'
-    ..body = jsonEncode(payload);
+  final request = http.Request(method, Uri.parse(url));
+  if (method != 'GET' && method != 'DELETE') {
+    request
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(payload);
+  }
   final response = await http.Response.fromStream(await web.send(request));
   return decodeFirebaseResponse(response, what);
+}
+
+/// Signs in (unless [client] is given), runs [body] with the HTTP client and
+/// closes the client afterwards if it was created here.
+Future<T> withFirebaseClient<T>(
+  LaneContext ctx,
+  http.Client? client,
+  String? serviceAccountFile,
+  Future<T> Function(http.Client web) body,
+) async {
+  final owned = client == null;
+  final web =
+      client ??
+      await connectToFirebase(ctx, serviceAccountFile: serviceAccountFile);
+  try {
+    return await body(web);
+  } finally {
+    if (owned) web.close();
+  }
 }
