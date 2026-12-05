@@ -34,7 +34,7 @@ class UploadProgress {
   /// The number of bytes that will be sent.
   final int total;
 
-  final LaneProgress _progress;
+  final LaneLoggerProgress _progress;
   final int _step;
   int _sent = 0;
   late int _shown = -_step;

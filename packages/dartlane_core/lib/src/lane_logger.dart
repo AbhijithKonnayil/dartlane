@@ -127,16 +127,16 @@ class LaneLogger {
 
   /// Starts a long-running step.
   ///
-  /// On a terminal this is an animated line that [LaneProgress.update]
+  /// On a terminal this is an animated line that [LaneLoggerProgress.update]
   /// rewrites.
   /// When not [interactive] (CI, no terminal) it prints [message] and then one
   /// plain line per update, so callers should update sparingly.
-  LaneProgress progress(String message) {
+  LaneLoggerProgress progress(String message) {
     if (!interactive) {
       info(message);
-      return LaneProgress._(this, null);
+      return LaneLoggerProgress._(this, null);
     }
-    return LaneProgress._(this, _delegate.progress(_masked(message)));
+    return LaneLoggerProgress._(this, _delegate.progress(_masked(message)));
   }
 
   /// Asks a yes or no question.
@@ -158,8 +158,8 @@ class LaneLogger {
 }
 
 /// A running step started by `LaneLogger.progress`.
-class LaneProgress {
-  LaneProgress._(this._logger, this._inner);
+class LaneLoggerProgress {
+  LaneLoggerProgress._(this._logger, this._inner);
 
   final LaneLogger _logger;
   final mason.Progress? _inner;
