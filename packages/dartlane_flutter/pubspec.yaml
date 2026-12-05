@@ -1,6 +1,6 @@
 name: dartlane_flutter
 description: Flutter actions for Dartlane - build, analyze, test and version.
-version: 0.1.0-dev.1
+version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane_flutter
 issue_tracker: https://github.com/AbhijithKonnayil/dartlane/issues
@@ -10,7 +10,7 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
-  dartlane_core: ^0.1.0-dev.1
+  dartlane_core: ^0.1.0-dev.2
   path: ^1.9.1
 
 dev_dependencies:
