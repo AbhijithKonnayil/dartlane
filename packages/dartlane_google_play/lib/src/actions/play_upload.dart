@@ -129,8 +129,8 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
     final api = PlayApi(web, packageName);
     final editId = await api.openEdit();
     try {
-      ctx.logger.info('  uploading ${p.basename(binary)}');
       final bundle = await _upload(
+        ctx,
         api,
         '${api.uploadApp}/edits/$editId/bundles?uploadType=media',
         file,
@@ -139,8 +139,8 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
       final versionCode = _versionCode(bundle['versionCode']);
 
       if (mapping != null) {
-        ctx.logger.info('  uploading ${p.basename(mapping.path)}');
         await _upload(
+          ctx,
           api,
           '${api.uploadApp}/edits/$editId/apks/$versionCode/deobfuscationFiles/'
               'proguard?uploadType=media',
@@ -256,28 +256,46 @@ class PlayUpload extends LaneAction<PlayUploadResult> {
   }
 
   Future<Map<String, dynamic>> _upload(
+    LaneContext ctx,
     PlayApi api,
     String url,
     File file,
     String what,
   ) async {
+    final progress = UploadProgress(
+      ctx.logger,
+      name: p.basename(file.path),
+      total: file.lengthSync(),
+    );
     final request = http.StreamedRequest('POST', Uri.parse(url))
       ..headers['Content-Type'] = 'application/octet-stream'
       ..contentLength = file.lengthSync();
     // Stream from disk so a large bundle is never held in memory.
-    unawaited(file.openRead().pipe(request.sink).catchError((Object _) {}));
+    unawaited(
+      progress
+          .track(file.openRead())
+          .pipe(request.sink)
+          .catchError((Object _) {}),
+    );
 
-    final http.Response response;
     try {
-      response = await http.Response.fromStream(
-        await api.web.send(request).timeout(uploadTimeout),
-      ).timeout(uploadTimeout);
-    } on TimeoutException {
-      throw ActionFailed(
-        'Uploading ${p.basename(file.path)} took longer than '
-        '${uploadTimeout.inSeconds}s.',
-      );
+      final http.Response response;
+      try {
+        response = await http.Response.fromStream(
+          await api.web.send(request).timeout(uploadTimeout),
+        ).timeout(uploadTimeout);
+      } on TimeoutException {
+        throw ActionFailed(
+          'Uploading ${p.basename(file.path)} took longer than '
+          '${uploadTimeout.inSeconds}s.',
+        );
+      }
+      final body = api.decode(response, what);
+      progress.complete();
+      return body;
+    } on Object {
+      progress.fail();
+      rethrow;
     }
-    return api.decode(response, what);
   }
 }

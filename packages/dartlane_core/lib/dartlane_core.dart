@@ -13,3 +13,4 @@ export 'src/lane_logger.dart';
 export 'src/lane_shell.dart';
 export 'src/runner.dart';
 export 'src/secrets.dart';
+export 'src/upload_progress.dart';

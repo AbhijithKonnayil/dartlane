@@ -246,36 +246,25 @@ class FirebaseDistribute extends LaneAction<DistributionResult> {
     String appName,
     File file,
   ) async {
-    final total = file.lengthSync();
-    final name = p.basename(binary);
-    final progress = ctx.logger.progress('  uploading $name');
-    // Every percent on a terminal, every quarter in CI logs.
-    final step = ctx.logger.interactive ? 1 : 25;
-    var sent = 0;
-    var shown = -step;
-    final counted = file.openRead().map((chunk) {
-      sent += chunk.length;
-      final percent = total == 0 ? 100 : sent * 100 ~/ total;
-      if (percent - shown >= step || percent == 100 && shown != 100) {
-        shown = percent;
-        progress.update(
-          '  uploading $name ($percent%, ${_mb(sent)} of ${_mb(total)})',
-        );
-      }
-      return chunk;
-    });
+    final progress = UploadProgress(
+      ctx.logger,
+      name: p.basename(binary),
+      total: file.lengthSync(),
+    );
     try {
-      final operation = await _send(web, appName, file, counted);
-      progress.complete('  uploaded $name');
+      final operation = await _send(
+        web,
+        appName,
+        file,
+        progress.track(file.openRead()),
+      );
+      progress.complete();
       return operation;
     } on Object {
-      progress.fail('  upload of $name failed');
+      progress.fail();
       rethrow;
     }
   }
-
-  static String _mb(int bytes) =>
-      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 
   Future<String> _send(
     http.Client web,

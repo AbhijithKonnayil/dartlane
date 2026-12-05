@@ -89,6 +89,43 @@ void main() {
     },
   );
 
+  test(
+    'shows the upload progress, for the bundle and the mapping file',
+    () async {
+      final mapping = '${dir.path}/mapping.txt';
+      File(mapping).writeAsStringSync('map');
+      ctx.http.stub(
+        'POST $_up/edits/e1/apks/45/deobfuscationFiles/proguard?uploadType=media',
+        body: '{}',
+      );
+
+      await ctx.run(action(mapping: mapping));
+
+      final lines = ctx.logger.lines;
+      expect(lines, contains('  uploading app-release.aab'));
+      expect(lines, contains(startsWith('  uploading app-release.aab (100%')));
+      expect(lines, contains('  uploaded app-release.aab'));
+      expect(lines, contains('  uploaded mapping.txt'));
+    },
+  );
+
+  test('a refused upload ends the progress as failed', () async {
+    ctx.http.stub(
+      'POST $_up/edits/e1/bundles?uploadType=media',
+      status: 400,
+      body: '{"error":{"message":"bad bundle"}}',
+    );
+
+    await expectLater(ctx.run(action()), throwsA(isA<ActionFailed>()));
+
+    expect(ctx.logger.lines, contains('  uploading app-release.aab'));
+    expect(
+      ctx.logger.lines,
+      contains(endsWith('upload of app-release.aab failed')),
+    );
+    expect(ctx.logger.lines, isNot(contains('  uploaded app-release.aab')));
+  });
+
   test('staged rollout sends the user fraction', () async {
     ctx.http.stub('PUT $_app/edits/e1/tracks/production', body: '{}');
     await ctx.run(
