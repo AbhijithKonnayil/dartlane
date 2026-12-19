@@ -9,11 +9,11 @@
   A Dart-native alternative to fastlane: no Ruby, typed lanes, one command locally and on CI.
 </p>
 
-> **Status: early preview (`0.1.0-dev.1`).** All four packages are on
+> **Status: early preview.** All five packages are on
 > [pub.dev](https://pub.dev/packages/dartlane). Today Dartlane builds **Android**
-> APKs and app bundles and ships them to **Firebase App Distribution**. Play Store
-> and App Store publishing and iOS builds are not supported yet. APIs and names
-> may still change before `0.1.0`. Docs: <https://dartlane.aioncw.com>.
+> APKs and app bundles and ships them to **Firebase App Distribution** and
+> **Google Play**. iOS builds and App Store publishing are not supported yet.
+> APIs and names may still change before `0.1.0`. Docs: <https://dartlane.aioncw.com>.
 
 ## Why Dartlane
 
@@ -41,8 +41,8 @@ dart pub global activate dartlane   # installs the latest version, prereleases i
 dartlane init          # create a nested dartlane/ package in your Flutter app
 dartlane list          # show available lanes
 dartlane doctor        # check your environment
-dartlane run beta      # run a lane
-dartlane run beta --dry-run   # preview what it would do (best effort)
+dartlane run build     # run a lane
+dartlane run build --dry-run   # preview what it would do (best effort)
 ```
 
 `dartlane run <lane> [arguments]` starts `dartlane/lanes.dart`, passes the
@@ -65,42 +65,44 @@ Future<void> main(List<String> args) => dartlane(args, lanes: {
 
 ## Ready-made lanes
 
-`dartlane init` registers lanes from the action packages, so common steps run without writing a lane:
+Action packages ship lanes, so common steps run without writing one:
 
 ```sh
 dartlane run flutter_build_apk --flavor=prod --mode=release
 dartlane run firebase_distribute --app=<id> --file=app.apk --groups=qa
+dartlane run play_upload --package=com.example.app --file=app.aab --track=internal
 ```
 
-Lanes: `flutter_build_apk`, `flutter_build_appbundle`, `flutter_pub_get`, `flutter_analyze`, `flutter_test` and `firebase_distribute`. Run `dartlane list` for their options.
+`dartlane init` registers the Flutter and Firebase lanes: `flutter_build_apk`, `flutter_build_appbundle`, `flutter_pub_get`, `flutter_analyze`, `flutter_test` and `firebase_distribute`. The Google Play lanes, `play_upload` and `play_version`, need [`dartlane_google_play`](packages/dartlane_google_play/README.md) added by hand. Run `dartlane list` to see what you have.
 
 ## Roadmap
 
 | Release | Scope |
 |---|---|
-| **0.1.0** (preview, `dev.1` published) | CLI (`init`, `run`, `list`, `doctor`, `update`), Flutter build/analyze/test/version actions, Firebase App Distribution, `--dry-run`, correct exit codes. Android and Firebase only. |
+| **0.1.0** (preview published) | CLI (`init`, `run`, `list`, `doctor`, `update`), Flutter build/analyze/test/version actions, Firebase App Distribution, Google Play upload, `--dry-run`, correct exit codes. Android only. |
 | **0.2** | Git tag and changelog, Slack/Discord notify, compile cache, action scaffolder, lane hooks. |
-| **Later** | Google Play, then iOS via the App Store Connect API, fastlane migration helper. |
+| **Later** | iOS via the App Store Connect API, fastlane migration helper. |
 
 iOS signing and App Store Connect are not part of 0.1.0.
 
 ## Packages
 
-A pub workspace (Dart 3.10+) with four packages, all at `0.1.0-dev.1`:
+A pub workspace (Dart 3.10+) with five packages:
 
 | Package | Purpose |
 |---|---|
+| [`dartlane`](https://pub.dev/packages/dartlane) | The CLI |
 | [`dartlane_core`](https://pub.dev/packages/dartlane_core) | `LaneAction`, `LaneContext`, runner, shell/HTTP/secrets interfaces, errors, test fakes |
 | [`dartlane_flutter`](https://pub.dev/packages/dartlane_flutter) | Build, pub get, analyze, test and version actions |
-| [`dartlane_firebase`](https://pub.dev/packages/dartlane_firebase) | `FirebaseDistribute`, upload, auth |
-| [`dartlane`](https://pub.dev/packages/dartlane) | The CLI |
+| [`dartlane_firebase`](https://pub.dev/packages/dartlane_firebase) | Firebase App Distribution actions |
+| [`dartlane_google_play`](https://pub.dev/packages/dartlane_google_play) | Google Play upload and track actions |
 
 Want to add your own? See [writing lanes and actions](docs/writing-lanes-and-actions.md).
 
 ## Repository layout
 
 ```text
-packages/  dartlane_core, dartlane_flutter, dartlane_firebase and the dartlane CLI
+packages/  the dartlane CLI, core and the action packages
 example/   a Flutter app used to try Dartlane end to end
 assets/    logo and images
 docs/      guides, PRD and the GitHub issue plan
