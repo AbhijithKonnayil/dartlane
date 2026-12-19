@@ -9,6 +9,11 @@ resolution: workspace
 environment:
   sdk: ^3.10.0
 
+platforms:
+  linux:
+  macos:
+  windows:
+
 dependencies:
   args: ^2.7.0
   dartlane_core: ^0.1.0-dev.2

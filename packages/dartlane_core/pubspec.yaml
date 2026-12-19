@@ -9,6 +9,11 @@ resolution: workspace
 environment:
   sdk: ^3.10.0
 
+platforms:
+  linux:
+  macos:
+  windows:
+
 dev_dependencies:
   test: ^1.25.0
 dependencies:
