@@ -1,3 +1,10 @@
+## 0.1.0-dev.3
+
+ - **FIX**: declare supported platforms in pubspec. ([53a65aae](https://github.com/AbhijithKonnayil/dartlane/commit/53a65aaed18614b59dde0e025bd69c2c9d0e9594))
+ - **DOCS**: update package descriptions for clarity and detail. ([1dd73104](https://github.com/AbhijithKonnayil/dartlane/commit/1dd73104de2a196ffce1fc2b52a93b914b07d3d4))
+ - **DOCS**: add example code. ([ddcbe5d8](https://github.com/AbhijithKonnayil/dartlane/commit/ddcbe5d8a896a72c9fabd24d21e4e57475986a83))
+ - **DOCS**: update README files for improved clarity and installation instructions. ([3369a883](https://github.com/AbhijithKonnayil/dartlane/commit/3369a8836e3a51314b571664c91dfd0661cd35ac))
+
 ## 0.1.0-dev.2
 
  - **REFACTOR**(dartlane_firebase): group source into models, actions and checks. ([21753bcb](https://github.com/AbhijithKonnayil/dartlane/commit/21753bcb48c433c5f0944baeac5712e7416ca36a))

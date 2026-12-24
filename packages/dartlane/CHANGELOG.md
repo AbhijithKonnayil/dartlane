@@ -1,3 +1,10 @@
+## 0.1.0-dev.3
+
+ - **FIX**: declare supported platforms in pubspec. ([53a65aae](https://github.com/AbhijithKonnayil/dartlane/commit/53a65aaed18614b59dde0e025bd69c2c9d0e9594))
+ - **DOCS**: update package descriptions for clarity and detail. ([1dd73104](https://github.com/AbhijithKonnayil/dartlane/commit/1dd73104de2a196ffce1fc2b52a93b914b07d3d4))
+ - **DOCS**: add example README for Dartlane setup and usage. ([afa8fcea](https://github.com/AbhijithKonnayil/dartlane/commit/afa8fceaa0b90b063cd238a8ccc6736747f79546))
+ - **DOCS**: update README files for improved clarity and installation instructions. ([3369a883](https://github.com/AbhijithKonnayil/dartlane/commit/3369a8836e3a51314b571664c91dfd0661cd35ac))
+
 ## 0.1.0-dev.2
 
  - **FIX**: await LanesProgram execution in DoctorCommand to ensure proper handling of asynchronous operations. ([683a3745](https://github.com/AbhijithKonnayil/dartlane/commit/683a3745bd5707badec83c3c05c65bac92627d28))
