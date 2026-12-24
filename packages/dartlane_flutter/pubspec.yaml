@@ -1,5 +1,6 @@
 name: dartlane_flutter
-description: Flutter actions for Dartlane - build, analyze, test and version.
+description: >-
+  Flutter actions and ready-made lanes for Dartlane: build Android APKs and app bundles, run analyze and tests, and read or bump the pubspec version.
 version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane_flutter

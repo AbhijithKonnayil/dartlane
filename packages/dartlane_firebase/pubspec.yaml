@@ -1,5 +1,6 @@
 name: dartlane_firebase
-description: Firebase App Distribution action for Dartlane.
+description: >-
+  Firebase App Distribution actions for Dartlane: upload builds, notify testers, manage testers and groups, and clean up old releases from Dart.
 version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane_firebase

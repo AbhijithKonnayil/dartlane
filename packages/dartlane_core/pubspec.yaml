@@ -1,5 +1,6 @@
 name: dartlane_core
-description: Core runtime for Dartlane - actions, context, runner and test fakes.
+description: >-
+  Core runtime for Dartlane release automation: lanes, typed actions, the lane context, the runner, doctor checks and fakes for testing your actions.
 version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane_core

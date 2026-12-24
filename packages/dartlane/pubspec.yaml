@@ -1,5 +1,6 @@
 name: dartlane
-description: Dartlane command line interface.
+description: >-
+  Command line for Dartlane: write Flutter release workflows as lanes in Dart, then run, preview and check them with one command, locally or on CI.
 version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane

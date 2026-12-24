@@ -1,5 +1,6 @@
 name: dartlane_google_play
-description: Google Play upload action for Dartlane.
+description: >-
+  Google Play actions for Dartlane: upload Android app bundles to a track with release notes and staged rollouts, and read the latest version code.
 version: 0.1.0-dev.2
 homepage: https://dartlane.aioncw.com/
 repository: https://github.com/AbhijithKonnayil/dartlane/tree/dev/packages/dartlane_google_play
