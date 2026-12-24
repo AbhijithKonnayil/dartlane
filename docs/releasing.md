@@ -60,7 +60,7 @@ dart run melos publish             # publish in dependency order
 
 Melos publishes `dartlane_core` before the packages that depend on it.
 
-All four packages are published, starting with `0.1.0-dev.1`. The root
+All five packages are published . The root
 `pubspec.yaml` (the workspace) and the generated `dartlane/` package that `init`
 creates keep `publish_to: none`; the example app does too.
 
@@ -109,7 +109,7 @@ How pub treats prereleases:
 
 ## Checklist for each published version
 
-1. All four packages: versions bumped together.
+1. Every changed package and its dependents have new versions.
 2. `dart run melos run check` passes.
 3. `dart run melos publish --dry-run` is clean.
 4. Publish, in dependency order (Melos does this).

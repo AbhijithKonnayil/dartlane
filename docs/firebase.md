@@ -19,6 +19,29 @@ Every action signs in the same way, in this order:
 3. Application Default Credentials: `gcloud auth application-default login` on a
    laptop, or the attached service account on Google Cloud.
 
+You can also give the key file directly, which takes priority over the variable. In your own lane, pass `serviceAccountFile` to the action:
+
+```dart
+await ctx.run(
+  FirebaseDistribute(
+    build.path,
+    app: '1:1234567890:android:abc123',
+    serviceAccountFile: '/path/to/key.json',
+  ),
+);
+```
+
+With the ready-made lane, pass `--service-account`:
+
+```sh
+dartlane run firebase_distribute --app=<app id> --file=<app.apk> \
+  --service-account=/path/to/key.json
+```
+
+The file given by the option or the variable must be a service account key.
+Other credential files, such as Workload Identity Federation ones, are rejected.
+The variable is not read from `.env`.
+
 For CI, use a service account with the *Firebase App Distribution Admin* role.
 The private key is masked in the log, and a missing or unusable key fails the
 lane before anything is sent. `dartlane doctor` reports whether credentials can

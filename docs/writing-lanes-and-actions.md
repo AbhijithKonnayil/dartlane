@@ -185,11 +185,11 @@ usually safe, but `dryRunResult` is what the next step receives.
   description: Slack actions for Dartlane.
   environment:
     sdk: ^3.10.0
-  dependencies:
-    dartlane_core: ^0.1.0-dev.1
   dev_dependencies:
     test: ^1.25.0
   ```
+
+  Then add the current core package with `dart pub add dartlane_core`.
 
   Users add it under `dependencies:` in `dartlane/pubspec.yaml`.
 

@@ -7,10 +7,11 @@ From install to a build on your testers' phones in about five minutes.
 Dartlane is early. Today it:
 
 - builds **Android** APKs and app bundles with `flutter build`;
-- uploads them to **Firebase App Distribution**.
+- uploads them to **Firebase App Distribution**;
+- uploads app bundles to **Google Play** (see [Google Play](google-play.md)).
 
-It does not build or distribute iOS, sign apps, or publish to the Play Store or
-App Store. iOS files (`.ipa`) can be uploaded to Firebase if you build them
+This page covers the Firebase route. Dartlane does not build or distribute iOS,
+sign apps, or publish to the App Store. iOS files (`.ipa`) can be uploaded to Firebase if you build them
 yourself, but Dartlane does not build them.
 
 ## Before you start
@@ -26,7 +27,7 @@ yourself, but Dartlane does not build them.
 dart pub global activate dartlane
 ```
 
-Dartlane is a prerelease (`0.1.0-dev.1`), and pub installs it when no stable
+Dartlane is a prerelease, and pub installs it when no stable
 version exists yet.
 
 Check it works:
@@ -71,8 +72,11 @@ Use either of these:
 
 - **A service account** (best for CI). Create one in Google Cloud with the
   *Firebase App Distribution Admin* role, download its JSON key, and set
-  `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` in your shell or in `.env`.
-  Never commit the key.
+  `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` in your shell or CI
+  environment. Dartlane does not read this variable from `.env`. With a
+  ready-made lane you can instead pass `--service-account=/path/to/key.json`; in
+  your own lane, pass `serviceAccountFile:` to `FirebaseDistribute`. Never commit
+  the key.
 - **Your own login**, on a laptop: `gcloud auth application-default login`.
 
 ## 5. Release

@@ -11,8 +11,7 @@ import 'package:dartlane_google_play/dartlane_google_play.dart';
 
 :::caution
 This package is an early preview. It has been tested against a fake Google Play
-API, not yet against a live Play Console account, and it is not published to
-pub.dev yet.
+API, not yet against a live Play Console account.
 :::
 
 ## Before the first upload
@@ -40,7 +39,43 @@ Every action signs in the same way, in this order:
 1. The `serviceAccountFile:` option, or `--service-account` on the lane.
 2. The `GOOGLE_APPLICATION_CREDENTIALS` environment variable (a service account
    JSON key).
-3. Application Default Credentials.
+3. Application Default Credentials: your own login on a laptop, or the attached
+   service account on Google Cloud. Either account needs access to the app in
+   Play Console.
+
+You can also give the key file directly, which takes priority over the variable. In your own lane, pass `serviceAccountFile` to the action:
+
+```dart
+await ctx.run(
+  PlayUpload(
+    build.path,
+    packageName: 'com.example.app',
+    serviceAccountFile: '/path/to/key.json',
+  ),
+);
+```
+
+With the ready-made lane, pass `--service-account`:
+
+```sh
+dartlane run play_upload --package=com.example.app --file=app.aab \
+  --service-account=/path/to/key.json
+```
+
+The file given by the option or the variable must be a service account key.
+Other credential files, such as Workload Identity Federation ones, are rejected.
+The variable is not read from `.env`.
+
+To use your own login, ask for Play access when you sign in. A plain
+`gcloud auth application-default login` does not include it:
+
+```sh
+gcloud auth application-default login \
+  --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/androidpublisher
+```
+
+This route has not been tested against Google Play yet. Use a service account
+key if Google refuses the login or the request.
 
 The private key is masked in the log. Missing or unusable credentials fail the
 lane before anything is sent. `dartlane doctor` reports whether credentials can
